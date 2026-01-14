@@ -1,0 +1,29 @@
+name: 验证多仓库同步
+on:
+  push:
+    branches: [ main ]  # 推送到main分支触发
+
+jobs:
+  test-multi-repo-sync:
+    runs-on: ubuntu-latest
+    steps:
+      # 步骤1：拉取主仓库代码
+      - name: 拉取主仓库
+        uses: actions/checkout@v4
+
+      # 步骤2：拉取组件仓库（核心验证步骤）
+      - name: 拉取组件仓库
+        run: |
+          # 拉取组件仓库到当前目录的component-test文件夹
+          git clone https://github.com/0818Koko/kubeflow-component-test.git component-test
+          # 查看组件仓库的文件（验证是否拉取成功）
+          ls -l component-test/
+          cat component-test/component.txt
+
+      # 步骤3：生成同步证明文件（可选，更直观）
+      - name: 生成同步证明
+        run: |
+          # 把组件仓库的内容写入主仓库的文件，证明内容同步
+          cat component-test/component.txt > sync-proof.txt
+          # 打印证明文件内容（日志中可查）
+          cat sync-proof.txt
